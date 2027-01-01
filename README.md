@@ -7,6 +7,7 @@ Fullstack Studio presents 111 local lessons across 14 sections: HTML, CSS, JavaS
 ```powershell
 npm install
 npm run check:content
+npm run check:pages
 npm run build
 npm run dev
 ```
@@ -18,3 +19,5 @@ The static production site is written to `dist`.
 Open `#practice` to choose HTML, CSS, JavaScript, TypeScript, React, Next.js, PostgreSQL, .NET/C#, or JSON. Lessons with fenced code blocks show their matching example in a Practice Studio below the lesson. JavaScript runs in the browser and JSON validates locally. HTML, CSS, TypeScript, SQL, and .NET use an embedded OneCompiler workspace. React and Next.js open embedded StackBlitz starter projects with the lesson snippet in its own editable file. Online workspaces require an internet connection. Some lesson snippets are fragments and need surrounding project setup before they can run.
 
 Completion progress stays in browser local storage. Course lesson content is in `src/notion-pages.js`; section and lesson selection is assembled in `src/source-content.js`.
+
+The interface uses a light, responsive layout. `check:pages` renders every lesson through both its section route and direct link in code, and checks the home, library, and Practice Studio routes.
