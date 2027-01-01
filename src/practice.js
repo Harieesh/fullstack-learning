@@ -50,6 +50,7 @@ export function oneCompilerFiles(language, code) {
 }
 
 export function stackBlitzProject(language, code, title = 'Lesson') {
+  const hasDefaultComponent = /export\s+default\s+(?:function|class|[A-Z][\w]*\s*;?)/.test(code);
   if (language === 'react') return {
     title: `${title} · React practice`,
     description: 'Edit LessonExample.tsx, then connect the example to App.tsx.',
@@ -58,7 +59,9 @@ export function stackBlitzProject(language, code, title = 'Lesson') {
       'package.json': JSON.stringify({ name: 'react-lesson-practice', version: '1.0.0', type: 'module', scripts: { dev: 'vite --host 0.0.0.0' }, dependencies: { react: '^18.3.1', 'react-dom': '^18.3.1' }, devDependencies: { vite: '^5.4.0', typescript: '^5.5.0' } }, null, 2),
       'index.html': '<div id="root"></div><script type="module" src="/src/main.tsx"></script>',
       'src/main.tsx': "import React from 'react';\nimport { createRoot } from 'react-dom/client';\nimport App from './App';\ncreateRoot(document.getElementById('root')!).render(<App />);",
-      'src/App.tsx': "export default function App() { return <main><h1>React practice</h1><p>Open LessonExample.tsx and connect the example here.</p></main>; }",
+      'src/App.tsx': hasDefaultComponent
+        ? "import LessonExample from './LessonExample';\nexport default function App() { return <LessonExample />; }"
+        : "export default function App() { return <main><h1>React practice</h1><p>Open LessonExample.tsx and connect the example here.</p></main>; }",
       'src/LessonExample.tsx': code,
     },
   };
@@ -69,7 +72,9 @@ export function stackBlitzProject(language, code, title = 'Lesson') {
     files: {
       'package.json': JSON.stringify({ name: 'nextjs-lesson-practice', version: '1.0.0', scripts: { dev: 'next dev --hostname 0.0.0.0' }, dependencies: { next: 'latest', react: 'latest', 'react-dom': 'latest' }, devDependencies: { typescript: 'latest', '@types/node': 'latest', '@types/react': 'latest' } }, null, 2),
       'app/layout.tsx': 'export default function Layout({ children }: { children: React.ReactNode }) { return <html lang="en"><body>{children}</body></html>; }',
-      'app/page.tsx': 'export default function Page() { return <main><h1>Next.js practice</h1><p>Open lesson-example.tsx and connect the example here.</p></main>; }',
+      'app/page.tsx': hasDefaultComponent
+        ? "import LessonExample from './lesson-example';\nexport default function Page() { return <LessonExample />; }"
+        : 'export default function Page() { return <main><h1>Next.js practice</h1><p>Open lesson-example.tsx and connect the example here.</p></main>; }',
       'app/lesson-example.tsx': code,
     },
   };
