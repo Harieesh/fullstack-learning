@@ -130,7 +130,7 @@ async function runPractice(pane) {
       const sdk = await import('https://unpkg.com/@stackblitz/sdk@1/bundles/sdk.m.js');
       const project = window.FullstackPractice.stackBlitzProject(language, code, document.querySelector('.lesson-content h2')?.textContent || 'Practice');
       await sdk.default.embedProject(runner, project, { openFile: window.FullstackPractice.languageInfo(language).file, view: 'editor', height: 600 });
-      output.textContent = 'The lesson code is open in the project below. Connect the example to the starter page to preview it.';
+      output.textContent = 'The lesson code is open below. Complete components appear in the preview; fragments may need setup.';
     } catch (error) { output.textContent = `Could not open the online project: ${error.message}`; runner.hidden = true; }
     return;
   }
