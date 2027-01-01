@@ -7,6 +7,8 @@ let activeId = null;
 let lessonSearch = '';
 let topicFilter = 'all';
 let selectedPracticeLanguage = 'javascript';
+let chatContextId = null;
+const chatMessages = [];
 let activePracticeExamples = [];
 const practiceDrafts = new Map();
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,19 +60,31 @@ function editor(title, examples, sourceId = 'practice') {
   const code = practiceDrafts.get(`${sourceId}:0`) ?? first.code;
   return `<section id="editor" class="editor-shell" data-practice-source="${esc(sourceId)}" data-example-index="0"><div class="editor-heading"><div><span class="kicker">PRACTICE STUDIO</span><h2>${esc(title)}</h2></div><button class="run-button" data-run>${esc(info.action)}</button></div>${chooser}<div class="editor-grid"><div class="code-pane"><div class="window-bar"><i></i><i></i><i></i><span data-file-name>${esc(info.file)}</span></div><textarea data-code spellcheck="false" aria-label="${esc(info.label)} code editor">${esc(code)}</textarea></div><div class="output-pane"><div class="output-label">OUTPUT / PREVIEW</div><div data-output class="practice-output">Choose an example, edit it, then run or preview it.</div></div></div><div class="online-runner" data-online-runner hidden></div><p class="editor-note">Lesson examples may be fragments. Complete missing setup in the editor when needed.</p></section>`;
 }
-function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#practice">Practice studio</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div></header>${content}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); bindPractice(); }
-function home() { return `<main class="home-page"><section class="hero-grid"><div><span class="kicker">FULLSTACK DEVELOPMENT COURSE</span><h1>Learn the web.<br><em>Build the skills.</em></h1><p class="hero-copy">${lessonCount} focused lessons and labs are built into this site. Read the explanation, try the example, complete the exercise, and check your work.</p><div class="hero-actions"><a class="primary-button" href="#section/html">Start learning →</a><a class="text-link" href="#lessons">Browse all lessons</a><a class="text-link" href="#practice">Open practice studio</a></div></div><div class="hero-card"><span class="card-label">YOUR PROGRESS</span><strong>${Math.round(completed.size / lessonCount * 100)}%</strong><span>course complete</span><div class="progress-track"><i style="width:${Math.round(completed.size / lessonCount * 100)}%"></i></div><small>${completed.size} lessons done</small></div></section><section class="section-home"><div class="section-title"><div><span class="kicker">THE CURRICULUM</span><h2>Explore a section.</h2></div><p>Every section contains complete lessons and practice.</p></div><div class="section-grid">${sections.map(s => `<a class="section-tile ${s.color}" href="#section/${s.slug}"><span class="tile-number">${s.number}</span><h3>${esc(s.name)}</h3><p>${s.lessons.length} lessons</p><span class="tile-arrow">↗</span></a>`).join('')}</div></section>${editor('JavaScript playground', [{ language: 'javascript', code: window.FullstackPractice.starterCode.javascript }], 'home')}</main>`; }
+function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#practice">Practice studio</a><a href="#chat">Chatbot</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div></header>${content}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); bindPractice(); bindChat(); }
+function home() { return `<main class="home-page"><section class="hero-grid"><div><span class="kicker">FULLSTACK DEVELOPMENT COURSE</span><h1>Learn the web.<br><em>Build the skills.</em></h1><p class="hero-copy">${lessonCount} focused lessons and labs are built into this site. Read the explanation, try the example, complete the exercise, and check your work.</p><div class="hero-actions"><a class="primary-button" href="#section/html">Start learning →</a><a class="text-link" href="#lessons">Browse all lessons</a><a class="text-link" href="#practice">Open practice studio</a><a class="text-link" href="#chat">Ask the chatbot</a></div></div><div class="hero-card"><span class="card-label">YOUR PROGRESS</span><strong>${Math.round(completed.size / lessonCount * 100)}%</strong><span>course complete</span><div class="progress-track"><i style="width:${Math.round(completed.size / lessonCount * 100)}%"></i></div><small>${completed.size} lessons done</small></div></section><section class="section-home"><div class="section-title"><div><span class="kicker">THE CURRICULUM</span><h2>Explore a section.</h2></div><p>Every section contains complete lessons and practice.</p></div><div class="section-grid">${sections.map(s => `<a class="section-tile ${s.color}" href="#section/${s.slug}"><span class="tile-number">${s.number}</span><h3>${esc(s.name)}</h3><p>${s.lessons.length} lessons</p><span class="tile-arrow">↗</span></a>`).join('')}</div></section>${editor('JavaScript playground', [{ language: 'javascript', code: window.FullstackPractice.starterCode.javascript }], 'home')}</main>`; }
 function practicePage() {
   const practice = window.FullstackPractice;
   const options = practice.practiceLanguages.map(language => `<option value="${language.id}" ${selectedPracticeLanguage === language.id ? 'selected' : ''}>${esc(language.label)}</option>`).join('');
   const example = { language: selectedPracticeLanguage, code: practice.starterCode[selectedPracticeLanguage] };
   return `<main class="home-page practice-page"><a class="back-link" href="#home">← Overview</a><span class="kicker">FULLSTACK PRACTICE</span><h1>Practice studio.</h1><p>Choose a language or framework, edit the starter code, and run or preview it here.</p><label class="practice-language-picker">Choose a studio<select data-practice-language>${options}</select></label>${editor(practice.languageInfo(selectedPracticeLanguage).label, [example], `studio:${selectedPracticeLanguage}`)}</main>`;
 }
+function chatMessageMarkup(message) {
+  if (message.role === 'user') return `<div class="chat-row user"><div class="chat-bubble">${esc(message.text)}</div></div>`;
+  const sources = message.sources?.length
+    ? `<div class="chat-sources"><span>Related lessons</span>${message.sources.map(source => `<div class="chat-source"><a href="${esc(source.href)}">${esc(source.title)}</a><small>${esc(source.section)}</small>${source.official ? `<a class="chat-doc-link" href="${esc(source.official.href)}" target="_blank" rel="noopener noreferrer">${esc(source.official.label)} ↗</a>` : ''}</div>`).join('')}</div>`
+    : '';
+  return `<div class="chat-row assistant"><span class="chat-avatar" aria-hidden="true">FS</span><div class="chat-bubble"><p>${esc(message.text)}</p>${sources}${message.googleHref ? `<a class="chat-google-link" href="${esc(message.googleHref)}" target="_blank" rel="noopener noreferrer">Search Google for this question ↗</a>` : ''}</div></div>`;
+}
+function chatPage() {
+  const context = coursePages.find(page => page.id === chatContextId);
+  const welcome = chatMessages.length ? '' : `<div class="chat-row assistant"><span class="chat-avatar" aria-hidden="true">FS</span><div class="chat-bubble"><p>Hi! Ask me about a lesson or a fullstack concept. I’ll find the closest explanation in this course and link you to the lesson and official docs. You can also open a Google search for your question.</p></div></div>`;
+  return `<main class="home-page chat-page"><div class="chat-heading"><div><span class="kicker">LEARNING COMPANION</span><h1>Ask the chatbot.</h1><p>Explore the course in a conversation. Answers come from the lessons on this site.</p></div>${chatMessages.length ? '<button type="button" class="chat-clear" data-chat-clear>Clear chat</button>' : ''}</div>${context ? `<div class="chat-context">Using lesson: <strong>${esc(context.title)}</strong><button type="button" data-chat-clear-context aria-label="Clear lesson context">×</button></div>` : ''}<section class="chat-panel" aria-label="Chat with Fullstack Studio"><div class="chat-thread" aria-live="polite">${welcome}${chatMessages.map(chatMessageMarkup).join('')}</div>${chatMessages.length ? '' : `<div class="chat-suggestions">${window.FullstackChat.chatSuggestions.map(question => `<button type="button" data-chat-suggestion="${esc(question)}">${esc(question)}</button>`).join('')}</div>`}<form class="chat-composer" data-chat-form><label for="chat-question">Your question</label><div><input id="chat-question" data-chat-input name="question" type="text" maxlength="500" autocomplete="off" placeholder="Ask about CSS, React, APIs, SQL…" required><button type="submit" class="primary-button">Send</button></div></form></section></main>`;
+}
 function readingPage(page) {
   const section = sections.find(item => item.lessons.some(lesson => lesson.id === page.id));
   const examples = window.FullstackPractice.extractExamples(page.content, section?.slug);
   const jump = examples.length ? '<button type="button" class="practice-link lesson-practice-jump" data-scroll-editor>Try this lesson’s code ↓</button>' : '';
-  return `<article class="lesson-content full-lesson"><span class="kicker">COURSE LESSON</span><h2>${esc(page.title)}</h2>${jump}<div class="notion-body">${renderContent(page.content)}</div><div class="lesson-actions"><button class="${completed.has(page.id) ? 'done-button' : 'primary-button'}" data-complete="${page.id}">${completed.has(page.id) ? '✓ Done — undo' : 'Mark lesson done'}</button></div>${editor('Try this lesson’s code', examples, page.id)}</article>`;
+  return `<article class="lesson-content full-lesson"><span class="kicker">COURSE LESSON</span><h2>${esc(page.title)}</h2>${jump}<a class="chat-inline-link" href="#chat" data-chat-context="${page.id}">Ask the chatbot about this lesson ↗</a><div class="notion-body">${renderContent(page.content)}</div><div class="lesson-actions"><button class="${completed.has(page.id) ? 'done-button' : 'primary-button'}" data-complete="${page.id}">${completed.has(page.id) ? '✓ Done — undo' : 'Mark lesson done'}</button></div>${editor('Try this lesson’s code', examples, page.id)}</article>`;
 }
 function sectionPage(section) { const page = section.lessons.find(p => p.id === activeId) || section.lessons[0]; const count = section.lessons.filter(p => completed.has(p.id)).length; return `<main class="section-page"><div class="section-hero"><div><a class="back-link" href="#home">← All sections</a><span class="section-pill ${section.color}">${section.number} / ${esc(section.name)}</span><h1>${esc(section.name)}</h1><p>Read each lesson, work through its examples, and complete the practice checks.</p></div><div class="section-score"><strong>${count}/${section.lessons.length}</strong><span>lessons done</span><div class="progress-track"><i style="width:${section.lessons.length ? count / section.lessons.length * 100 : 0}%"></i></div></div></div><div class="lesson-layout"><aside class="lesson-sidebar"><span class="kicker">LESSONS</span>${section.lessons.map((p, i) => `<button class="lesson-item ${p.id === page?.id ? 'active' : ''}" data-page="${p.id}"><span>${String(i + 1).padStart(2, '0')}</span><strong>${esc(p.title)}</strong><b>${completed.has(p.id) ? '✓' : ''}</b></button>`).join('')}</aside>${page ? readingPage(page) : '<p>No lessons in this section yet.</p>'}</div></main>`; }
 function libraryPage() {
@@ -155,6 +169,36 @@ async function runPractice(pane) {
   runner.append(iframe);
   output.textContent = 'Use Run in the online compiler below to see the result.';
 }
+function sendChat(question) {
+  const text = question.trim().slice(0, 500);
+  if (!text) return;
+  const reply = window.FullstackChat.answerQuestion(text, sections, chatContextId);
+  chatMessages.push({ role: 'user', text }, { role: 'assistant', ...reply });
+  chatContextId = reply.sources[0]?.id || chatContextId;
+  render();
+  const thread = document.querySelector('.chat-thread');
+  if (thread) thread.scrollTop = thread.scrollHeight;
+  document.querySelector('[data-chat-input]')?.focus();
+}
+function bindChat() {
+  document.querySelectorAll('[data-chat-context]').forEach(link => link.addEventListener('click', () => {
+    chatContextId = link.dataset.chatContext;
+  }));
+  document.querySelector('[data-chat-form]')?.addEventListener('submit', event => {
+    event.preventDefault();
+    sendChat(event.currentTarget.elements.question.value);
+  });
+  document.querySelectorAll('[data-chat-suggestion]').forEach(button => button.addEventListener('click', () => sendChat(button.dataset.chatSuggestion)));
+  document.querySelector('[data-chat-clear]')?.addEventListener('click', () => {
+    chatMessages.length = 0;
+    chatContextId = null;
+    render();
+  });
+  document.querySelector('[data-chat-clear-context]')?.addEventListener('click', () => {
+    chatContextId = null;
+    render();
+  });
+}
 function setupMobileNav() {
   const header = document.querySelector('.site-header');
   const nav = header.querySelector('.main-nav');
@@ -232,7 +276,7 @@ function render() {
     lessonSearch = '';
     topicFilter = 'all';
   }
-  shell(path === 'practice' ? practicePage() : path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home());
+  shell(path === 'chat' ? chatPage() : path === 'practice' ? practicePage() : path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home());
   if (section) { renderSectionGuide(section); setupMobileLessonPicker(section); }
   setupMobileNav();
   setupPracticeJump();
