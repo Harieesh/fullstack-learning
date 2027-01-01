@@ -51,6 +51,7 @@ for (const section of sourceCourse) {
     if (/Here is the result of "fetch"|<blank-page>|&lt;blank-page&gt;|New focused subtopics|This page is blank/i.test(html)) {
       problems.push(`${section.slug} / ${page.title}: imported placeholder appeared`);
     }
+    if (/notion\.(?:com|so)/i.test(html)) problems.push(`${section.slug} / ${page.title}: Notion URL appeared in rendered page`);
     const examples = practice.extractExamples(page.content, section.slug);
     if (examples.some(example => !practice.practiceLanguages.some(language => language.id === example.language))) {
       problems.push(`${section.slug} / ${page.title}: unknown code language`);
