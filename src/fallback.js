@@ -1,4 +1,4 @@
-const { sections, lessonCount, notionPages, otherPages } = window.FullstackData;
+const { sections, lessonCount, notionPages, otherPages, sectionGuides } = window.FullstackData;
 const root = document.getElementById('root');
 const progressKey = 'fullstack-course-progress-v1';
 let completed;
@@ -59,5 +59,16 @@ function setupMobileNav() {
   });
   header.append(button);
 }
-function render() { const path = location.hash.replace(/^#\/?/, '') || 'home'; const section = path.startsWith('section/') ? sections.find(s => s.slug === path.split('/')[1]) : null; if (path.startsWith('page/')) activeId = coursePages.find(p => p.id.replace(/-/g, '') === path.split('/')[1])?.id || null; shell(path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home()); setupMobileNav(); }
+function renderSectionGuide(section) {
+  const guide = sectionGuides[section.slug];
+  if (!guide) return;
+  const markup = `<section class="theory-guide" aria-labelledby="theory-title">
+    <div class="guide-copy"><span class="kicker">START HERE</span><h2 id="theory-title">How ${esc(section.name)} works</h2><p>${esc(guide.theory)}</p>
+      <h3>Key ideas</h3><ul>${guide.ideas.map(idea => `<li>${esc(idea)}</li>`).join('')}</ul></div>
+    <figure class="guide-figure"><figcaption><strong>Concept map</strong><span>${esc(guide.caption)}</span></figcaption>
+      <ol class="concept-flow">${guide.flow.map(([label, detail]) => `<li><strong>${esc(label)}</strong><span>${esc(detail)}</span></li>`).join('')}</ol></figure>
+  </section>`;
+  document.querySelector('.section-hero').insertAdjacentHTML('afterend', markup);
+}
+function render() { const path = location.hash.replace(/^#\/?/, '') || 'home'; const section = path.startsWith('section/') ? sections.find(s => s.slug === path.split('/')[1]) : null; if (path.startsWith('page/')) activeId = coursePages.find(p => p.id.replace(/-/g, '') === path.split('/')[1])?.id || null; shell(path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home()); if (section) renderSectionGuide(section); setupMobileNav(); }
 window.addEventListener('hashchange', () => { activeId = null; render(); }); render();
