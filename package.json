@@ -9,6 +9,7 @@
     "preview": "node scripts/dev.mjs dist",
     "check:content": "node scripts/audit-lesson-content.mjs",
     "check:pages": "node scripts/audit-pages.mjs",
+    "check:links": "node scripts/audit-links.mjs",
     "next:dev": "next dev -p 4173",
     "next:build": "next build",
     "next:start": "next start -p 4173"
