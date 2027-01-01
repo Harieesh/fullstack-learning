@@ -82,7 +82,11 @@ export const sections = [
     ['API, SQL and system design drills', 'Discuss status codes, validation, ownership, joins, transactions, indexes, pagination and recovery with small diagrams.', 'A transaction is atomicity; an index is a read/write trade-off.', 'Design a ticket API and a query for users with zero tickets in ten minutes.'],
     ['Truthful project stories', 'Use situation, task, action, result and learning. Describe support experience accurately and do not claim production work you did not do.', 'Strong stories include evidence that changed your decision and how you verified the fix.', 'Present one incident with symptom, evidence, action, team fix and verification.']
   ] }
-].map(section => ({ ...section, lessons: section.lessons.map((item, index) => ({ id: `${section.slug}-${index}`, title: item[0], learn: item[1], example: item[2], practice: item[3], check: `I can demonstrate this result and explain what changed.`, reference: section.notion })) }));
+].filter(section => !['web-introduction', 'git', 'debugging', 'deployment', 'accessibility', 'security'].includes(section.slug))
+  .map(section => ({ ...section, lessons: section.lessons.map((item, index) => ({ id: `${section.slug}-${index}`, title: item[0], learn: item[1], example: item[2], practice: item[3], check: `I can demonstrate this result and explain what changed.`, reference: section.notion })) }));
+
+sections.splice(sections.findIndex(section => section.slug === 'interviews'), 0, { slug: 'system-design', name: 'System Design', color: 'aqua', lessons: [] });
+sections.forEach((section, index) => { section.number = String(index + 1).padStart(2, '0'); });
 
 // Nested pages from the Notion curriculum map. These are kept as local lesson cards so the course remains useful without opening Notion.
 const nested = {
@@ -163,4 +167,3 @@ for (const section of sections) {
 }
 
 export const lessonCount = sections.reduce((total, section) => total + section.lessons.length, 0);
-
