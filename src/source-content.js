@@ -3,6 +3,7 @@ import { notionPages } from './notion-pages.js';
 import { recoveredPages } from './recovered-pages.js';
 import { addedLessons } from './added-lessons.js';
 import { systemDesignLessons } from './system-design-lessons.js';
+import { updateLessonReferences } from './reference-links.js';
 
 const recovered = new Map(recoveredPages.map(page => [page.id, page]));
 for (let index = 0; index < notionPages.length; index++) {
@@ -34,6 +35,8 @@ for (const page of notionPages) {
     .replace(/Save your code locally, then mark this lab complete from its progress row\./g, 'Save your code locally.')
     .replace(/ Then mark the lab Completed\./g, '')
     .replace(/Mark progress only in the Learning progress database\./g, 'Mark lessons done after their checks pass.')
+    .replace(/\[ASP\.NET\]\(http:\/\/ASP\.NET\)/g, 'ASP.NET')
+    .replace(/\[localhost\]\(http:\/\/localhost\)/g, '`localhost`')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
@@ -106,6 +109,11 @@ for (const item of [...addedLessons, ...systemDesignLessons]) {
   if (item.id.startsWith('448c') && !notionPages.some(page => page.id === item.id)) notionPages.push(item);
 }
 for (const section of sections) section.lessons.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+for (const section of sections) {
+  for (const lesson of section.lessons) {
+    lesson.content = updateLessonReferences(section.slug, lesson.title, lesson.content);
+  }
+}
 
 export const sourceCourse = sections;
 export const sourcePages = notionPages;
