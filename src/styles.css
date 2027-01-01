@@ -54,3 +54,22 @@
   .run-button{width:100%}
 }
 
+/* Short theory before the detailed lessons, with a readable process map. */
+.theory-guide{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(1.5rem,5vw,5rem);align-items:start;padding:3rem 0;border-bottom:1px solid var(--line)}
+.guide-copy h2{font:600 clamp(2rem,4vw,3.2rem)/1 'Space Grotesk',sans-serif;letter-spacing:-.06em;margin:.7rem 0 1.2rem;overflow-wrap:anywhere}
+.guide-copy p{font-size:1.04rem;line-height:1.8;color:#34423d;max-width:70ch;margin:0}
+.guide-copy h3{font:600 1.2rem 'Space Grotesk',sans-serif;margin:2rem 0 .8rem}
+.guide-copy ul{padding-left:1.3rem;margin:0;display:grid;gap:.65rem;color:#34423d;line-height:1.55}
+.guide-copy li::marker{color:#59783a}
+.guide-figure{margin:0;padding:1.4rem;border-radius:14px;background:#19232c;color:#fff;min-width:0}
+.guide-figure figcaption{display:grid;gap:.3rem;margin-bottom:1.1rem}
+.guide-figure figcaption strong{font:600 1.1rem 'Space Grotesk',sans-serif}
+.guide-figure figcaption span{font-size:.83rem;line-height:1.5;color:#c5d4cd}
+.concept-flow{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:.65rem}
+.concept-flow li{counter-increment:step;position:relative;display:grid;grid-template-columns:2.1rem minmax(0,1fr);column-gap:.75rem;align-items:center;padding:.75rem .85rem;background:#2c3b3b;border:1px solid #4e6260;border-radius:9px;min-width:0}
+.concept-flow li::before{content:counter(step,decimal-leading-zero);grid-row:1/3;color:#d9f84b;font:500 .8rem 'DM Mono',monospace}
+.concept-flow li strong{font:600 .95rem 'Space Grotesk',sans-serif;overflow-wrap:anywhere}
+.concept-flow li span{grid-column:2;color:#c6d5cd;font-size:.78rem;line-height:1.4;overflow-wrap:anywhere}
+.concept-flow li:not(:last-child)::after{content:'';position:absolute;left:1.55rem;bottom:-.72rem;width:2px;height:.7rem;background:#d9f84b;z-index:1}
+@media(max-width:800px){.theory-guide{grid-template-columns:1fr}.guide-figure{max-width:650px;width:100%}}
+@media(max-width:650px){.theory-guide{padding:2rem 0;gap:1.5rem}.guide-figure{padding:1rem}.guide-copy p{font-size:1rem}.concept-flow li{padding:.7rem}}
