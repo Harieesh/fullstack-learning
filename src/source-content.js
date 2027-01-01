@@ -2,6 +2,7 @@ import { sections } from './data.js';
 import { notionPages } from './notion-pages.js';
 import { recoveredPages } from './recovered-pages.js';
 import { addedLessons } from './added-lessons.js';
+import { systemDesignLessons } from './system-design-lessons.js';
 
 const recovered = new Map(recoveredPages.map(page => [page.id, page]));
 for (let index = 0; index < notionPages.length; index++) {
@@ -62,8 +63,8 @@ const uncategorized = [];
 for (const page of notionPages) {
   if (/Azure|AZ-900/i.test(page.title)) continue;
   const match = rules.find(([, regex]) => regex.test(page.title));
-  if (!match) { uncategorized.push(page); continue; }
-  const section = sections.find(item => item.slug === match[0]);
+  const section = match && sections.find(item => item.slug === match[0]);
+  if (!section) { uncategorized.push(page); continue; }
   section.lessons.push({
     id: page.id,
     title: page.title,
@@ -79,6 +80,7 @@ for (const [slug, pattern] of [
   ['security', /^(Web architecture 03|Architecture — authentication|Express 05|Next\.js — data ownership)/i]
 ]) {
   const section = sections.find(item => item.slug === slug);
+  if (!section) continue;
   section.lessons = notionPages.filter(page => pattern.test(page.title)).map(page => ({
     id: page.id, title: page.title, content: page.content, reference: page.url, url: page.url
   }));
@@ -97,8 +99,9 @@ for (const section of sections) {
     return rank(a.title) - rank(b.title) || a.title.localeCompare(b.title, undefined, { numeric: true });
   });
 }
-for (const item of addedLessons) {
+for (const item of [...addedLessons, ...systemDesignLessons]) {
   const section = sections.find(candidate => candidate.slug === item.section);
+  if (!section) continue;
   section.lessons.push({ id: item.id, title: item.title, content: item.content, url: '', reference: '' });
   if (item.id.startsWith('448c') && !notionPages.some(page => page.id === item.id)) notionPages.push(item);
 }
