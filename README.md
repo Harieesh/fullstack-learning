@@ -28,4 +28,6 @@ Focused lessons use topic-specific official reading links. `check:links` audits 
 
 ## Chatbot
 
-Open `#chat` or use “Ask the chatbot” from a lesson. The chat answers from the local course, shows related lessons and official reading, and offers a Google search link for each question. It runs in the static site without an AI key. Google opens in a new tab when selected; the chat does not fetch live search results or send questions to an AI service.
+Use the floating chat bubble at the bottom right of any page, or “Ask the chatbot” from a lesson. The chat answers from the local course, shows related lessons and official reading, and offers a Google search link for each question. Questions and answers remain available for the current browser tab session, including after a reload. It runs in the static site without an AI key. Google opens in a new tab when selected; the chat does not fetch live search results or send questions to an AI service.
+
+Each course section also embeds one curated YouTube explanation below its concept map. Videos use a responsive player with lazy loading and a direct YouTube link as a fallback.
