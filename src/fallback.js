@@ -6,6 +6,9 @@ try { completed = new Set(JSON.parse(localStorage.getItem(progressKey) || '[]'))
 let activeId = null;
 let lessonSearch = '';
 let topicFilter = 'all';
+let selectedPracticeLanguage = 'javascript';
+let activePracticeExamples = [];
+const practiceDrafts = new Map();
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const coursePages = [...new Map(sections.flatMap(section => section.lessons).map(page => [page.id, page])).values()];
 const knownPages = new Map(notionPages.map(page => [page.id.replace(/-/g, '').toLowerCase(), page]));
@@ -42,13 +45,110 @@ function renderContent(source) {
   }).join('');
 }
 
-function editor(title) { return `<section id="editor" class="editor-shell"><div class="editor-heading"><div><span class="kicker">PRACTICE STUDIO</span><h2>${esc(title)}</h2></div><button class="run-button" data-run>Run JavaScript</button></div><div class="editor-grid"><div class="code-pane"><div class="window-bar"><i></i><i></i><i></i><span>practice.js</span></div><textarea data-code spellcheck="false" aria-label="JavaScript editor">console.log("Hello, fullstack!");</textarea></div><div class="output-pane"><div class="output-label">OUTPUT</div><pre data-output>Run code to see output.</pre></div></div><p class="editor-note">Run JavaScript experiments locally in this browser.</p></section>`; }
-function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div></header>${content}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); }
-function home() { return `<main class="home-page"><section class="hero-grid"><div><span class="kicker">FULLSTACK DEVELOPMENT COURSE</span><h1>Learn the web.<br><em>Build the skills.</em></h1><p class="hero-copy">${lessonCount} focused lessons and labs are built into this site. Read the explanation, try the example, complete the exercise, and check your work.</p><div class="hero-actions"><a class="primary-button" href="#section/web-introduction">Start learning →</a><a class="text-link" href="#lessons">Browse all lessons</a><button type="button" class="text-link practice-link" data-scroll-editor>Open practice studio</button></div></div><div class="hero-card"><span class="card-label">YOUR PROGRESS</span><strong>${Math.round(completed.size / lessonCount * 100)}%</strong><span>course complete</span><div class="progress-track"><i style="width:${Math.round(completed.size / lessonCount * 100)}%"></i></div><small>${completed.size} lessons done</small></div></section><section class="section-home"><div class="section-title"><div><span class="kicker">THE CURRICULUM</span><h2>Explore a section.</h2></div><p>Every section contains complete lessons and practice.</p></div><div class="section-grid">${sections.map(s => `<a class="section-tile ${s.color}" href="#section/${s.slug}"><span class="tile-number">${s.number}</span><h3>${esc(s.name)}</h3><p>${s.lessons.length} lessons</p><span class="tile-arrow">↗</span></a>`).join('')}</div></section>${editor('JavaScript playground')}</main>`; }
-function readingPage(page) { return `<article class="lesson-content full-lesson"><span class="kicker">COURSE LESSON</span><h2>${esc(page.title)}</h2><button type="button" class="practice-link lesson-practice-jump" data-scroll-editor>Open practice studio ↓</button><div class="notion-body">${renderContent(page.content)}</div><div class="lesson-actions"><button class="${completed.has(page.id) ? 'done-button' : 'primary-button'}" data-complete="${page.id}">${completed.has(page.id) ? '✓ Done — undo' : 'Mark lesson done'}</button></div>${editor('JavaScript practice studio')}</article>`; }
+function editor(title, examples, sourceId = 'practice') {
+  if (!examples.length) return '';
+  activePracticeExamples = examples;
+  const first = examples[0];
+  const info = window.FullstackPractice.languageInfo(first.language);
+  const chooser = examples.length > 1
+    ? `<label class="example-picker">Lesson example<select data-example-select aria-label="Choose code example">${examples.map((example, index) => `<option value="${index}">${esc(example.label)}</option>`).join('')}</select></label>`
+    : `<span class="example-language">${esc(info.label)}</span>`;
+  const code = practiceDrafts.get(`${sourceId}:0`) ?? first.code;
+  return `<section id="editor" class="editor-shell" data-practice-source="${esc(sourceId)}" data-example-index="0"><div class="editor-heading"><div><span class="kicker">PRACTICE STUDIO</span><h2>${esc(title)}</h2></div><button class="run-button" data-run>${esc(info.action)}</button></div>${chooser}<div class="editor-grid"><div class="code-pane"><div class="window-bar"><i></i><i></i><i></i><span data-file-name>${esc(info.file)}</span></div><textarea data-code spellcheck="false" aria-label="${esc(info.label)} code editor">${esc(code)}</textarea></div><div class="output-pane"><div class="output-label">OUTPUT / PREVIEW</div><div data-output class="practice-output">Choose an example, edit it, then run or preview it.</div></div></div><div class="online-runner" data-online-runner hidden></div><p class="editor-note">Lesson examples may be fragments. Complete missing setup in the editor when needed.</p></section>`;
+}
+function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#practice">Practice studio</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div></header>${content}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); bindPractice(); }
+function home() { return `<main class="home-page"><section class="hero-grid"><div><span class="kicker">FULLSTACK DEVELOPMENT COURSE</span><h1>Learn the web.<br><em>Build the skills.</em></h1><p class="hero-copy">${lessonCount} focused lessons and labs are built into this site. Read the explanation, try the example, complete the exercise, and check your work.</p><div class="hero-actions"><a class="primary-button" href="#section/html">Start learning →</a><a class="text-link" href="#lessons">Browse all lessons</a><a class="text-link" href="#practice">Open practice studio</a></div></div><div class="hero-card"><span class="card-label">YOUR PROGRESS</span><strong>${Math.round(completed.size / lessonCount * 100)}%</strong><span>course complete</span><div class="progress-track"><i style="width:${Math.round(completed.size / lessonCount * 100)}%"></i></div><small>${completed.size} lessons done</small></div></section><section class="section-home"><div class="section-title"><div><span class="kicker">THE CURRICULUM</span><h2>Explore a section.</h2></div><p>Every section contains complete lessons and practice.</p></div><div class="section-grid">${sections.map(s => `<a class="section-tile ${s.color}" href="#section/${s.slug}"><span class="tile-number">${s.number}</span><h3>${esc(s.name)}</h3><p>${s.lessons.length} lessons</p><span class="tile-arrow">↗</span></a>`).join('')}</div></section>${editor('JavaScript playground', [{ language: 'javascript', code: window.FullstackPractice.starterCode.javascript }], 'home')}</main>`; }
+function practicePage() {
+  const practice = window.FullstackPractice;
+  const options = practice.practiceLanguages.map(language => `<option value="${language.id}" ${selectedPracticeLanguage === language.id ? 'selected' : ''}>${esc(language.label)}</option>`).join('');
+  const example = { language: selectedPracticeLanguage, code: practice.starterCode[selectedPracticeLanguage] };
+  return `<main class="home-page practice-page"><a class="back-link" href="#home">← Overview</a><span class="kicker">FULLSTACK PRACTICE</span><h1>Practice studio.</h1><p>Choose a language or framework, edit the starter code, and run or preview it here.</p><label class="practice-language-picker">Choose a studio<select data-practice-language>${options}</select></label>${editor(practice.languageInfo(selectedPracticeLanguage).label, [example], `studio:${selectedPracticeLanguage}`)}</main>`;
+}
+function readingPage(page) {
+  const section = sections.find(item => item.lessons.some(lesson => lesson.id === page.id));
+  const examples = window.FullstackPractice.extractExamples(page.content, section?.slug);
+  const jump = examples.length ? '<button type="button" class="practice-link lesson-practice-jump" data-scroll-editor>Try this lesson’s code ↓</button>' : '';
+  return `<article class="lesson-content full-lesson"><span class="kicker">COURSE LESSON</span><h2>${esc(page.title)}</h2>${jump}<div class="notion-body">${renderContent(page.content)}</div><div class="lesson-actions"><button class="${completed.has(page.id) ? 'done-button' : 'primary-button'}" data-complete="${page.id}">${completed.has(page.id) ? '✓ Done — undo' : 'Mark lesson done'}</button></div>${editor('Try this lesson’s code', examples, page.id)}</article>`;
+}
 function sectionPage(section) { const page = section.lessons.find(p => p.id === activeId) || section.lessons[0]; const count = section.lessons.filter(p => completed.has(p.id)).length; return `<main class="section-page"><div class="section-hero"><div><a class="back-link" href="#home">← All sections</a><span class="section-pill ${section.color}">${section.number} / ${esc(section.name)}</span><h1>${esc(section.name)}</h1><p>Read each lesson, work through its examples, and complete the practice checks.</p></div><div class="section-score"><strong>${count}/${section.lessons.length}</strong><span>lessons done</span><div class="progress-track"><i style="width:${section.lessons.length ? count / section.lessons.length * 100 : 0}%"></i></div></div></div><div class="lesson-layout"><aside class="lesson-sidebar"><span class="kicker">LESSONS</span>${section.lessons.map((p, i) => `<button class="lesson-item ${p.id === page?.id ? 'active' : ''}" data-page="${p.id}"><span>${String(i + 1).padStart(2, '0')}</span><strong>${esc(p.title)}</strong><b>${completed.has(p.id) ? '✓' : ''}</b></button>`).join('')}</aside>${page ? readingPage(page) : '<p>No lessons in this section yet.</p>'}</div></main>`; }
 function libraryPage() { const page = coursePages.find(p => p.id === activeId) || coursePages[0]; const visible = coursePages.filter(p => (topicFilter === 'all' || sections.find(s => s.slug === topicFilter)?.lessons.some(l => l.id === p.id)) && (p.title + ' ' + p.content).toLowerCase().includes(lessonSearch)); return `<main class="home-page notion-library"><div class="section-title"><div><span class="kicker">FULL COURSE</span><h2>All lessons</h2></div><p>${coursePages.length} complete lessons and labs. Pick a topic or search the course.</p></div><div class="course-filters"><label>Search lessons<input class="library-search" type="search" placeholder="Try forms, SQL or React" data-search value="${esc(lessonSearch)}"></label><label>Topic<select data-topic-filter><option value="all">All topics</option>${sections.map(s => `<option value="${s.slug}" ${topicFilter === s.slug ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="result-count">${visible.length} results</span></div><div class="lesson-layout"><aside class="lesson-sidebar library-sidebar"><span class="kicker">LESSONS</span>${visible.length ? visible.map(p => { const topic = sections.find(s => s.lessons.some(l => l.id === p.id)); return `<button class="lesson-item ${p.id === page?.id ? 'active' : ''}" data-page="${p.id}"><strong>${esc(p.title)}</strong><small>${esc(topic?.name || '')}${completed.has(p.id) ? ' · Done' : ''}</small></button>`; }).join('') : '<p>No matching lessons.</p>'}</aside>${page ? readingPage(page) : '<article class="lesson-content"><h2>Select a lesson</h2></article>'}</div></main>`; }
-function bind() { document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => { activeId = button.dataset.page; render(); })); document.querySelectorAll('[data-complete]').forEach(button => button.addEventListener('click', () => { const id = button.dataset.complete; completed.has(id) ? completed.delete(id) : completed.add(id); localStorage.setItem(progressKey, JSON.stringify([...completed])); render(); })); document.querySelectorAll('[data-run]').forEach(button => button.addEventListener('click', () => { const pane = button.closest('.editor-shell'); const logs = []; try { new Function('console', pane.querySelector('[data-code]').value)({ log: (...args) => logs.push(args.map(String).join(' ')) }); pane.querySelector('[data-output]').textContent = logs.join('\n') || 'Code ran successfully.'; } catch (error) { pane.querySelector('[data-output]').textContent = `Error: ${error.message}`; } })); const search = document.querySelector('[data-search]'); if (search) search.addEventListener('input', () => { lessonSearch = search.value.toLowerCase(); const start = search.selectionStart; render(); const replacement = document.querySelector('[data-search]'); replacement.focus(); replacement.setSelectionRange(start, start); }); const filter = document.querySelector('[data-topic-filter]'); if (filter) filter.addEventListener('change', () => { topicFilter = filter.value; render(); }); }
+function bind() { document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => { activeId = button.dataset.page; render(); })); document.querySelectorAll('[data-complete]').forEach(button => button.addEventListener('click', () => { const id = button.dataset.complete; completed.has(id) ? completed.delete(id) : completed.add(id); localStorage.setItem(progressKey, JSON.stringify([...completed])); render(); })); const search = document.querySelector('[data-search]'); if (search) search.addEventListener('input', () => { lessonSearch = search.value.toLowerCase(); const start = search.selectionStart; render(); const replacement = document.querySelector('[data-search]'); replacement.focus(); replacement.setSelectionRange(start, start); }); const filter = document.querySelector('[data-topic-filter]'); if (filter) filter.addEventListener('change', () => { topicFilter = filter.value; render(); }); }
+function bindPractice() {
+  document.querySelector('[data-practice-language]')?.addEventListener('change', event => {
+    selectedPracticeLanguage = event.target.value;
+    render();
+  });
+  document.querySelectorAll('.editor-shell').forEach(pane => {
+    const input = pane.querySelector('[data-code]');
+    const draftKey = () => `${pane.dataset.practiceSource}:${pane.dataset.exampleIndex}`;
+    input.addEventListener('input', () => practiceDrafts.set(draftKey(), input.value));
+    pane.querySelector('[data-example-select]')?.addEventListener('change', event => {
+      const index = Number(event.target.value);
+      pane.dataset.exampleIndex = String(index);
+      const example = activePracticeExamples[index];
+      const info = window.FullstackPractice.languageInfo(example.language);
+      input.value = practiceDrafts.get(draftKey()) ?? example.code;
+      input.setAttribute('aria-label', `${info.label} code editor`);
+      pane.querySelector('[data-file-name]').textContent = info.file;
+      pane.querySelector('[data-run]').textContent = info.action;
+      pane.querySelector('[data-output]').textContent = 'Edit this example, then run or preview it.';
+      pane.querySelector('[data-online-runner]').replaceChildren();
+      pane.querySelector('[data-online-runner]').hidden = true;
+    });
+    pane.querySelector('[data-run]').addEventListener('click', () => runPractice(pane));
+  });
+}
+async function runPractice(pane) {
+  const source = pane.dataset.practiceSource;
+  const index = Number(pane.dataset.exampleIndex);
+  const example = source.startsWith('studio:')
+    ? { language: selectedPracticeLanguage }
+    : source === 'home' ? { language: 'javascript' } : activePracticeExamples[index];
+  const language = example.language;
+  const code = pane.querySelector('[data-code]').value;
+  const output = pane.querySelector('[data-output]');
+  const runner = pane.querySelector('[data-online-runner]');
+  runner.replaceChildren();
+  runner.hidden = true;
+  if (language === 'json') {
+    try { output.textContent = JSON.stringify(JSON.parse(code), null, 2); }
+    catch (error) { output.textContent = `Invalid JSON: ${error.message}`; }
+    return;
+  }
+  if (language === 'javascript') {
+    const logs = [];
+    try {
+      new Function('console', code)({ log: (...args) => logs.push(args.map(String).join(' ')) });
+      output.textContent = logs.join('\n') || 'Code ran successfully.';
+    } catch (error) { output.textContent = `Error: ${error.message}`; }
+    return;
+  }
+  runner.hidden = false;
+  output.textContent = 'The online workspace is loading below.';
+  if (language === 'react' || language === 'nextjs') {
+    try {
+      const sdk = await import('https://unpkg.com/@stackblitz/sdk@1/bundles/sdk.m.js');
+      const project = window.FullstackPractice.stackBlitzProject(language, code, document.querySelector('.lesson-content h2')?.textContent || 'Practice');
+      await sdk.default.embedProject(runner, project, { openFile: window.FullstackPractice.languageInfo(language).file, view: 'editor', height: 600 });
+      output.textContent = 'The lesson code is open in the project below. Connect the example to the starter page to preview it.';
+    } catch (error) { output.textContent = `Could not open the online project: ${error.message}`; runner.hidden = true; }
+    return;
+  }
+  const compilerLanguage = { dotnet: 'csharp', sql: 'postgresql', css: 'html' }[language] || language;
+  const iframe = document.createElement('iframe');
+  iframe.title = `${window.FullstackPractice.languageInfo(language).label} online compiler`;
+  iframe.loading = 'lazy';
+  iframe.src = `https://onecompiler.com/embed/${compilerLanguage}?listenToEvents=true&hideTitle=true`;
+  iframe.addEventListener('load', () => {
+    iframe.contentWindow?.postMessage({
+      eventType: 'populateCode',
+      language: compilerLanguage,
+      files: window.FullstackPractice.oneCompilerFiles(language, code)
+    }, 'https://onecompiler.com');
+  });
+  runner.append(iframe);
+  output.textContent = 'Use Run in the online compiler below to see the result.';
+}
 function setupMobileNav() {
   const header = document.querySelector('.site-header');
   const nav = header.querySelector('.main-nav');
@@ -118,5 +218,5 @@ function setupPracticeJump() {
     document.querySelector('.editor-shell')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 }
-function render() { const path = location.hash.replace(/^#\/?/, '') || 'home'; const section = path.startsWith('section/') ? sections.find(s => s.slug === path.split('/')[1]) : null; if (path.startsWith('page/')) activeId = coursePages.find(p => p.id.replace(/-/g, '') === path.split('/')[1])?.id || null; shell(path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home()); if (section) { renderSectionGuide(section); setupMobileLessonPicker(section); } setupMobileNav(); setupPracticeJump(); }
+function render() { const path = location.hash.replace(/^#\/?/, '') || 'home'; const section = path.startsWith('section/') ? sections.find(s => s.slug === path.split('/')[1]) : null; if (path.startsWith('page/')) activeId = coursePages.find(p => p.id.replace(/-/g, '') === path.split('/')[1])?.id || null; shell(path === 'practice' ? practicePage() : path === 'lessons' || path.startsWith('page/') ? libraryPage() : section ? sectionPage(section) : home()); if (section) { renderSectionGuide(section); setupMobileLessonPicker(section); } setupMobileNav(); setupPracticeJump(); }
 window.addEventListener('hashchange', () => { activeId = null; render(); }); render();
