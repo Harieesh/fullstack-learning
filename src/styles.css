@@ -12,6 +12,9 @@
 .lesson-content h2,.section-hero h1,.section-tile h3{overflow-wrap:anywhere}
 .main-nav:focus-within,.section-menu{z-index:10}
 .mobile-lesson-picker{display:none}
+.practice-link{border:0;background:none;padding:0;color:inherit;font:700 .9rem 'DM Sans',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.lesson-practice-jump{display:none}
+.editor-shell{scroll-margin-top:80px}
 @media(max-width:650px){
   .site-header{gap:.5rem;padding:0 1rem}
   .brand{flex:none}
@@ -24,6 +27,10 @@
   .section-menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:50dvh;overflow:auto;padding:.4rem}
   .section-menu a{overflow-wrap:anywhere}
   .home-page,.section-page{padding:2rem 1rem}
+  .home-page:not(.notion-library){display:flex;flex-direction:column}
+  .home-page:not(.notion-library)>.hero-grid{order:0}
+  .home-page:not(.notion-library)>.editor-shell{order:1;margin-top:0}
+  .home-page:not(.notion-library)>.section-home{order:2}
   .hero-grid{padding:1rem 0 2rem;gap:2rem}
   .hero-grid h1{font-size:clamp(2.7rem,12vw,4rem);line-height:.95}
   .hero-actions{flex-wrap:wrap;gap:1rem}
@@ -41,6 +48,7 @@
   .mobile-lesson-picker label{font:700 .8rem 'DM Sans',sans-serif;color:var(--ink)}
   .mobile-lesson-picker select{width:100%;min-width:0;min-height:48px;padding:.7rem 2.2rem .7rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:500 1rem 'DM Sans',sans-serif}
   .section-page .lesson-content{scroll-margin-top:80px}
+  .lesson-practice-jump{display:inline-flex;margin:0 0 1.5rem;min-height:44px;align-items:center}
   .lesson-content h2{font-size:clamp(2.1rem,9vw,3.6rem)}
   .editor-shell{padding:1rem;margin-top:2.5rem}
   .editor-heading{flex-wrap:wrap;gap:.5rem}
