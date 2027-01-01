@@ -86,6 +86,7 @@ export const sections = [
   .map(section => ({ ...section, lessons: section.lessons.map((item, index) => ({ id: `${section.slug}-${index}`, title: item[0], learn: item[1], example: item[2], practice: item[3], check: `I can demonstrate this result and explain what changed.`, reference: section.notion })) }));
 
 sections.splice(sections.findIndex(section => section.slug === 'interviews'), 0, { slug: 'system-design', name: 'System Design', color: 'aqua', lessons: [] });
+sections.splice(sections.findIndex(section => section.slug === 'system-design'), 0, { slug: 'dsa', name: 'Data Structures & Algorithms', color: 'red', lessons: [] });
 sections.forEach((section, index) => { section.number = String(index + 1).padStart(2, '0'); });
 
 // Nested pages from the Notion curriculum map. These are kept as local lesson cards so the course remains useful without opening Notion.

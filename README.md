@@ -1,6 +1,6 @@
-﻿# Fullstack Studio
+# Fullstack Studio
 
-Fullstack Studio presents 111 local lessons across 14 sections: HTML, CSS, JavaScript, TypeScript, React, Next.js, .NET, Node.js, Express, SQL, Testing, Architecture, System Design, and Interview Preparation. It resolves imported Notion progress records to their teaching pages, and adds five original System Design lessons.
+Fullstack Studio presents 128 local lessons across 15 sections: HTML, CSS, JavaScript, TypeScript, React, Next.js, .NET, Node.js, Express, SQL, Testing, Architecture, Data Structures & Algorithms, System Design, and Interview Preparation. It resolves imported Notion progress records to their teaching pages, and adds five original System Design lessons and seventeen original Data Structures & Algorithms lessons (`src/dsa-lessons.js`).
 
 ## Run locally
 

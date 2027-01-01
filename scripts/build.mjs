@@ -8,4 +8,3 @@ mkdirSync(dist, { recursive: true });
 cpSync(resolve(root, 'index.html'), resolve(dist, 'index.html'));
 cpSync(resolve(root, 'src'), resolve(dist, 'src'), { recursive: true });
 console.log(`Built Fullstack Studio to ${dist}`);
-

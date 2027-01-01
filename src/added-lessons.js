@@ -255,4 +255,3 @@ Audit a ticket route for missing ownership checks, leaked environment variables 
 The server enforces access to every sensitive operation and no secret is present in the browser bundle or logs.`
   }
 ];
-

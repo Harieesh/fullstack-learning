@@ -12,6 +12,7 @@ export const sectionVideos = {
   sql: { id: 'qw--VYLpxG4', title: 'Learn PostgreSQL – Full Course for Beginners' },
   testing: { id: 'TLccnKIMggA', title: 'Static, Unit, Integration, and End-to-End Tests Explained' },
   architecture: { id: 'xv0Be4QfkH0', title: 'Web Application Architecture: Request–Response Lifecycle' },
+  dsa: { id: '8hly31xKli0', title: 'Algorithms and Data Structures Tutorial – Full Course for Beginners' },
   'system-design': { id: 'm8Icp_Cid5o', title: 'System Design for Beginners Course' },
   interviews: { id: '1qw5ITr3k9E', title: 'Software Engineering Job Interview – Full Mock Interview' }
 };

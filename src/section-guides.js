@@ -108,6 +108,12 @@ export const sectionGuides = {
     flow: [['Untrusted input', 'Browser request'], ['Authenticate', 'Establish identity'], ['Authorize', 'Check permission'], ['Validate', 'Check data shape'], ['Execute', 'Safe query and response']],
     caption: 'Every request crosses a trust boundary before it reaches protected data.'
   },
+  dsa: {
+    theory: 'Data structures organise data so the operations you need are cheap; algorithms are step-by-step procedures that transform input into output. Choose a structure by the operations it must support (lookup, insert, ordering, priority) and measure the choice with Big-O time and space. Most problems reduce to a handful of patterns: two pointers, sliding windows, hashing, stacks, binary search, tree and graph traversal, heaps, greedy choices, backtracking, and dynamic programming.',
+    ideas: ['State the complexity of a brute-force solution before optimising it.', 'Pick the data structure from the operations you need most often.', 'Test empty, single-item, duplicate, and very large inputs.'],
+    flow: [['Understand', 'Inputs, limits, examples'], ['Brute force', 'Correct first, then measure'], ['Pattern', 'Pick structure and technique'], ['Implement', 'Small, traced steps'], ['Verify', 'Edge cases and Big-O']],
+    caption: 'Understand the problem, find the pattern, then prove it with tests and complexity.'
+  },
   'system-design': {
     theory: 'System design starts with the user action, expected traffic, and the data that must remain correct. Draw the request path and decide which component owns each change. Estimate peak load before adding caches or queues. Explain failures, retries, recovery, and the measurements that show whether the design meets its goals.',
     ideas: ['State measurable requirements and peak traffic assumptions.', 'Keep data ownership and API contracts explicit.', 'Add caches and queues only with freshness and retry rules.'],
