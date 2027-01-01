@@ -9,6 +9,7 @@ npm install
 npm run check:content
 npm run check:pages
 npm run check:links
+npm run check:chat
 npm run build
 npm run dev
 ```
@@ -24,3 +25,7 @@ Completion progress stays in browser local storage. Course lesson content is in 
 The interface uses a light, responsive layout. `check:pages` renders every lesson through both its section route and direct link in code, and checks the home, library, and Practice Studio routes.
 
 Focused lessons use topic-specific official reading links. `check:links` audits the included lessons for their expected references and rejects Notion URLs in lesson content. The page audit also rejects any Notion URL in rendered lesson pages.
+
+## Chatbot
+
+Open `#chat` or use “Ask the chatbot” from a lesson. The chat answers from the local course, shows related lessons and official reading, and offers a Google search link for each question. It runs in the static site without an AI key. Google opens in a new tab when selected; the chat does not fetch live search results or send questions to an AI service.
