@@ -87,3 +87,15 @@
 .concept-flow li:not(:last-child)::after{content:'';position:absolute;left:1.55rem;bottom:-.72rem;width:2px;height:.7rem;background:#d9f84b;z-index:1}
 @media(max-width:800px){.theory-guide{grid-template-columns:1fr}.guide-figure{max-width:650px;width:100%}}
 @media(max-width:650px){.theory-guide{padding:2rem 0;gap:1.5rem}.guide-figure{padding:1rem}.guide-copy p{font-size:1rem}.concept-flow li{padding:.7rem}}
+
+.practice-page>h1{font:600 clamp(2.8rem,7vw,5rem)/.95 'Space Grotesk',sans-serif;letter-spacing:-.06em;margin:.6rem 0}
+.practice-page>p{color:var(--muted);line-height:1.6}
+.practice-language-picker,.example-picker{display:grid;gap:.45rem;font-size:.82rem;font-weight:700}
+.practice-language-picker{max-width:380px;margin:2rem 0}
+.practice-language-picker select,.example-picker select{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:500 .95rem 'DM Sans',sans-serif}
+.example-picker{max-width:380px;margin:0 0 1rem;color:#e4eee8}
+.example-language{display:inline-block;margin:0 0 1rem;color:#c6f1d6;font:500 .8rem 'DM Mono',monospace}
+.practice-output{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:1rem;color:#c6f1d6;font:.82rem/1.6 'DM Mono',monospace}
+.online-runner{margin-top:1rem;min-width:0}
+.online-runner iframe{display:block;width:100%;height:min(72vh,620px);min-height:420px;border:1px solid #52605f;border-radius:8px;background:#fff}
+@media(max-width:650px){.practice-page>.editor-shell{order:0!important;margin-top:1.5rem!important}.practice-page .run-button{width:100%}.online-runner iframe{min-height:520px}}
