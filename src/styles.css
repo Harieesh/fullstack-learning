@@ -11,6 +11,7 @@
 .notion-body pre,.output-pane pre{max-width:100%;overflow-x:auto;overflow-wrap:anywhere}
 .lesson-content h2,.section-hero h1,.section-tile h3{overflow-wrap:anywhere}
 .main-nav:focus-within,.section-menu{z-index:10}
+.mobile-lesson-picker{display:none}
 @media(max-width:650px){
   .site-header{gap:.5rem;padding:0 1rem}
   .brand{flex:none}
@@ -35,6 +36,11 @@
   .section-hero h1{font-size:clamp(2.7rem,11vw,4.5rem)}
   .lesson-layout{padding-top:1.5rem;gap:2rem}
   .lesson-sidebar{max-height:240px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:.3rem}
+  .section-page .lesson-sidebar{display:none}
+  .mobile-lesson-picker{display:grid;gap:.5rem;min-width:0}
+  .mobile-lesson-picker label{font:700 .8rem 'DM Sans',sans-serif;color:var(--ink)}
+  .mobile-lesson-picker select{width:100%;min-width:0;min-height:48px;padding:.7rem 2.2rem .7rem .8rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);font:500 1rem 'DM Sans',sans-serif}
+  .section-page .lesson-content{scroll-margin-top:80px}
   .lesson-content h2{font-size:clamp(2.1rem,9vw,3.6rem)}
   .editor-shell{padding:1rem;margin-top:2.5rem}
   .editor-heading{flex-wrap:wrap;gap:.5rem}
