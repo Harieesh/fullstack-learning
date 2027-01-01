@@ -10,7 +10,7 @@ npm run build
 npm run dev
 ```
 
-The production files are written to `dist`. The project uses a small Node build/dev script and Reactâ€™s browser UMD build, so it does not depend on registry access to run.
+The production files are written to `dist`. The project uses a small Node build/dev script and React’s browser UMD build, so it does not depend on registry access to run.
 
 ## Included
 

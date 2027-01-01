@@ -1,0 +1,83 @@
+import { sections } from './data.js';
+import { notionPages } from './notion-pages.js';
+import { recoveredPages } from './recovered-pages.js';
+import { addedLessons } from './added-lessons.js';
+
+const recovered = new Map(recoveredPages.map(page => [page.id, page]));
+for (let index = 0; index < notionPages.length; index++) {
+  const page = notionPages[index];
+  if (!page.content && recovered.has(page.id)) notionPages[index] = recovered.get(page.id);
+}
+
+const rules = [
+  ['web-introduction', /^(Intro \d|01 — How the web|Setup — VS Code|Fullstack Development$|Curriculum coverage)/i],
+  ['html', /^(HTML(?: \d| —| practice| and CSS)|04 — HTML and CSS)/i],
+  ['css', /^CSS(?: \d| —| practice)/i],
+  ['javascript', /^(JavaScript|05 — JavaScript|06 — JavaScript|Practice lab — (JavaScript|async requests))/i],
+  ['typescript', /^(TypeScript|07 — TypeScript|Practice lab — TypeScript)/i],
+  ['git', /^Git/i],
+  ['react', /^(React|0[89] — React|Practice lab — React)/i],
+  ['nextjs', /^(Next\.js|Practice lab — Next\.js)/i],
+  ['dotnet', /^(\.NET|10 — \.NET|Setup — \.NET|Practice lab — \.NET)/i],
+  ['node', /^(Node(?: \d| —|\.js)|Setup — Node)/i],
+  ['express', /^(Express|Node and Express|Practice lab — Express|11 — Node)/i],
+  ['sql', /^(SQL|12 — SQL|Setup — PostgreSQL|Practice lab — PostgreSQL)/i],
+  ['testing', /^(Hands-on practice|Web architecture 02)/i],
+  ['architecture', /^(Architecture|13 — Architecture|Web architecture 01)/i],
+  ['debugging', /^Practice lab — trace and test/i],
+  ['accessibility', /^(Web standards|Web architecture 03)/i],
+  ['interviews', /^(Interview|14 — Interview|Practice lab — timed|Career switch)/i]
+];
+
+for (const section of sections) section.lessons = [];
+const uncategorized = [];
+for (const page of notionPages) {
+  if (/Azure|AZ-900/i.test(page.title)) continue;
+  const match = rules.find(([, regex]) => regex.test(page.title));
+  if (!match) { uncategorized.push(page); continue; }
+  const section = sections.find(item => item.slug === match[0]);
+  section.lessons.push({
+    id: page.id,
+    title: page.title,
+    content: page.content,
+    reference: page.url,
+    learn: page.content.replace(/<[^>]+>|[#*`]/g, ' ').replace(/\s+/g, ' ').slice(0, 220),
+    example: '', practice: ''
+  });
+}
+for (const section of sections) section.lessons.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+for (const [slug, pattern] of [
+  ['deployment', /^(Architecture — testing, deployment|Web architecture 02|Next\.js 06|\.NET 05)/i],
+  ['security', /^(Web architecture 03|Architecture — authentication|Express 05|Next\.js — data ownership)/i]
+]) {
+  const section = sections.find(item => item.slug === slug);
+  section.lessons = notionPages.filter(page => pattern.test(page.title)).map(page => ({
+    id: page.id, title: page.title, content: page.content, reference: page.url, url: page.url
+  }));
+}
+const overview = /^(?:\d{2} — |Fullstack Development$|Curriculum coverage|Hands-on practice|(?:HTML|TypeScript|Node\.js|SQL|Interview|Architecture) (?:and|fundamentals$|preparation$|web APIs$))/i;
+for (const section of sections) {
+  const unique = new Map();
+  for (const lesson of section.lessons) {
+    if (!lesson.content || lesson.content.length < 250 || overview.test(lesson.title)) continue;
+    const key = lesson.title.toLowerCase().replace(/\s+/g, ' ').trim();
+    const prior = unique.get(key);
+    if (!prior || lesson.content.length > prior.content.length) unique.set(key, lesson);
+  }
+  section.lessons = [...unique.values()].sort((a, b) => {
+    const rank = title => /^(?:Intro|HTML|CSS|JavaScript|TypeScript|Git|React|Next\.js|\.NET|Node|Express|SQL|Web architecture) \d{2} —/.test(title) ? 0 : /^Practice lab| practice —/i.test(title) ? 2 : 1;
+    return rank(a.title) - rank(b.title) || a.title.localeCompare(b.title, undefined, { numeric: true });
+  });
+}
+for (const item of addedLessons) {
+  const section = sections.find(candidate => candidate.slug === item.section);
+  section.lessons.push({ id: item.id, title: item.title, content: item.content, url: '', reference: '' });
+  if (item.id.startsWith('448c') && !notionPages.some(page => page.id === item.id)) notionPages.push(item);
+}
+for (const section of sections) section.lessons.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }));
+
+export const sourceCourse = sections;
+export const sourcePages = notionPages;
+export const otherPages = uncategorized;
+export const sourceLessonCount = new Set(sections.flatMap(section => section.lessons.map(lesson => lesson.id))).size;
+

@@ -1,0 +1,20 @@
+{
+  "name": "fullstack-learning-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/dev.mjs dist",
+    "next:dev": "next dev -p 4173",
+    "next:build": "next build",
+    "next:start": "next start -p 4173"
+  },
+  "dependencies": {
+    "next": "latest",
+    "react": "latest",
+    "react-dom": "latest"
+  }
+}
+
