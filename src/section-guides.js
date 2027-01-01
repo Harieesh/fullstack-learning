@@ -108,6 +108,12 @@ export const sectionGuides = {
     flow: [['Untrusted input', 'Browser request'], ['Authenticate', 'Establish identity'], ['Authorize', 'Check permission'], ['Validate', 'Check data shape'], ['Execute', 'Safe query and response']],
     caption: 'Every request crosses a trust boundary before it reaches protected data.'
   },
+  'system-design': {
+    theory: 'System design starts with the user action, expected traffic, and the data that must remain correct. Draw the request path and decide which component owns each change. Estimate peak load before adding caches or queues. Explain failures, retries, recovery, and the measurements that show whether the design meets its goals.',
+    ideas: ['State measurable requirements and peak traffic assumptions.', 'Keep data ownership and API contracts explicit.', 'Add caches and queues only with freshness and retry rules.'],
+    flow: [['Requirements', 'Users, scale, latency'], ['Contract', 'API and data model'], ['Request path', 'Services and storage'], ['Failure plan', 'Timeouts and recovery'], ['Measure', 'Metrics and alerts']],
+    caption: 'Start from requirements, then trace data and failure paths.'
+  },
   interviews: {
     theory: 'Technical interviews test how clearly you reason, build, and explain. Prepare a few projects you can describe from user problem to design, trade-offs, tests, and deployment. Practice small coding tasks with explicit assumptions and edge cases. For system questions, start with requirements and data flow before proposing technology. After an answer, explain what you would verify in a real project.',
     ideas: ['Use a short problem, action, result structure for project stories.', 'Clarify input, output, constraints, and failure cases before coding.', 'Explain trade-offs and tests instead of naming tools without context.'],
