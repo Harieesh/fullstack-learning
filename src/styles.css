@@ -6,3 +6,51 @@
 .full-lesson{max-width:800px}.notion-body{font-size:1rem;line-height:1.75;color:#34423d;overflow-wrap:anywhere}.notion-body h3,.notion-body h4,.notion-body h5{font-family:'Space Grotesk',sans-serif;letter-spacing:-.035em;color:var(--ink);margin:2rem 0 .7rem}.notion-body h3{font-size:1.7rem}.notion-body h4{font-size:1.3rem}.notion-body p{margin:.9rem 0}.notion-body a{color:#355f42;text-underline-offset:3px}.notion-body code{font-family:'DM Mono',monospace;background:#e7ebe2;border-radius:3px;padding:.1rem .25rem}.notion-body pre{white-space:pre-wrap;overflow:auto;border-radius:8px;padding:1rem;font:400 .82rem/1.65 'DM Mono',monospace}.notion-body pre code{background:none;padding:0}.source-code{background:#19232c;color:#d9f3e2}.source-table{background:#f0f2eb;color:#263b35}.source-list{border-left:3px solid #bed5b9;padding-left:1rem}.library-sidebar{max-height:75vh;overflow:auto}.library-search{width:min(100%,650px);padding:.9rem;margin:0 0 1.5rem;border:1px solid var(--line);border-radius:8px;background:white}.lesson-item[hidden]{display:none}
 .course-filters{display:flex;align-items:end;gap:1rem;flex-wrap:wrap;margin:1rem 0 1.5rem}.course-filters label{display:grid;gap:.4rem;font-size:.8rem;font-weight:700}.course-filters .library-search{margin:0}.course-filters select{min-width:190px;padding:.9rem;border:1px solid var(--line);border-radius:8px;background:#fff}.result-count{color:var(--muted);font:400 .75rem 'DM Mono';padding-bottom:.9rem}.library-sidebar .lesson-item{grid-template-columns:1fr;gap:.2rem}.library-sidebar .lesson-item small{font-size:.7rem;color:inherit;opacity:.7}
 
+/* Keep all course pages usable on narrow phones. */
+.home-page,.section-page,.lesson-layout,.lesson-content,.editor-shell,.editor-grid,.code-pane,.output-pane{min-width:0}
+.notion-body pre,.output-pane pre{max-width:100%;overflow-x:auto;overflow-wrap:anywhere}
+.lesson-content h2,.section-hero h1,.section-tile h3{overflow-wrap:anywhere}
+.main-nav:focus-within,.section-menu{z-index:10}
+@media(max-width:650px){
+  .site-header{gap:.5rem;padding:0 1rem}
+  .brand{flex:none}
+  .header-progress{margin:0 0 0 auto;gap:.3rem}
+  .header-progress span{display:none}
+  .header-progress strong{white-space:nowrap;padding:.4rem .45rem}
+  .menu-button{display:block;flex:none;min-width:48px;min-height:44px;padding:.3rem .45rem;border:1px solid var(--line);border-radius:7px;font:700 .8rem 'DM Sans',sans-serif}
+  .main-nav{max-height:calc(100dvh - 64px);overflow-y:auto;box-shadow:0 18px 30px #18222c25}
+  .main-nav>a,.main-nav summary{display:block;padding:.65rem .3rem;min-height:44px}
+  .section-menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:50dvh;overflow:auto;padding:.4rem}
+  .section-menu a{overflow-wrap:anywhere}
+  .home-page,.section-page{padding:2rem 1rem}
+  .hero-grid{padding:1rem 0 2rem;gap:2rem}
+  .hero-grid h1{font-size:clamp(2.7rem,12vw,4rem);line-height:.95}
+  .hero-actions{flex-wrap:wrap;gap:1rem}
+  .hero-card{min-height:240px;box-shadow:8px 8px 0 #e3dfd3}
+  .hero-card strong{font-size:5rem}
+  .section-home{padding:3rem 0 2rem}
+  .section-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .section-tile{min-width:0}
+  .section-hero{padding:1rem 0 2rem}
+  .section-hero h1{font-size:clamp(2.7rem,11vw,4.5rem)}
+  .lesson-layout{padding-top:1.5rem;gap:2rem}
+  .lesson-sidebar{max-height:240px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px;padding:.3rem}
+  .lesson-content h2{font-size:clamp(2.1rem,9vw,3.6rem)}
+  .editor-shell{padding:1rem;margin-top:2.5rem}
+  .editor-heading{flex-wrap:wrap;gap:.5rem}
+  .editor-heading h2{font-size:1.35rem}
+  .run-button{min-height:44px;justify-content:center}
+  .code-pane textarea{font-size:16px;min-height:220px;line-height:1.5}
+  .course-filters{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch}
+  .course-filters label,.course-filters input,.course-filters select{width:100%;min-width:0}
+  .result-count{padding:0}
+  .site-footer{padding:1.5rem 1rem 2rem}
+}
+@media(max-width:380px){
+  .section-grid{grid-template-columns:1fr}
+  .section-tile{min-height:125px}
+  .section-tile h3{margin-top:1rem}
+  .header-progress strong{font-size:.65rem}
+  .run-button{width:100%}
+}
+
