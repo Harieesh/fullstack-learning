@@ -8,6 +8,7 @@ Fullstack Studio presents 111 local lessons across 14 sections: HTML, CSS, JavaS
 npm install
 npm run check:content
 npm run check:pages
+npm run check:links
 npm run build
 npm run dev
 ```
@@ -21,3 +22,5 @@ Open `#practice` to choose HTML, CSS, JavaScript, TypeScript, React, Next.js, Po
 Completion progress stays in browser local storage. Course lesson content is in `src/notion-pages.js`; section and lesson selection is assembled in `src/source-content.js`.
 
 The interface uses a light, responsive layout. `check:pages` renders every lesson through both its section route and direct link in code, and checks the home, library, and Practice Studio routes.
+
+Focused lessons use topic-specific official reading links. `check:links` audits the included lessons for their expected references and rejects Notion URLs in lesson content. The page audit also rejects any Notion URL in rendered lesson pages.
