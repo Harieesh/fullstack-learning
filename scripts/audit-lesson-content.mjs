@@ -11,6 +11,7 @@ const context = {
   window: { FullstackData: { sections: sourceCourse, lessonCount: lessons.length, notionPages: sourcePages, otherPages: [], sectionGuides: {} } },
   document: { getElementById: () => ({}) },
   localStorage: { getItem: () => null },
+  location: { hash: '#home' },
 };
 runInNewContext(`${rendererSource}\nglobalThis.renderContent = renderContent;`, context);
 const problems = lessons.filter(page => {
