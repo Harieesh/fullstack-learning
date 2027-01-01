@@ -3,6 +3,7 @@ import { createContext, runInContext } from 'node:vm';
 import { sourceCourse, sourcePages, sourceLessonCount } from '../src/source-content.js';
 import { sectionGuides } from '../src/section-guides.js';
 import * as practice from '../src/practice.js';
+import * as chat from '../src/chat.js';
 
 const root = { innerHTML: '' };
 const nav = { classList: { remove() {} }, addEventListener() {} };
@@ -19,6 +20,7 @@ const context = {
   window: {
     FullstackData: { sections: sourceCourse, lessonCount: sourceLessonCount, notionPages: sourcePages, otherPages: [], sectionGuides },
     FullstackPractice: practice,
+    FullstackChat: chat,
     addEventListener() {}
   },
   document, location,
@@ -37,6 +39,9 @@ const render = (hash, id) => {
 };
 if (!render('#home').includes('#section/html')) problems.push('Overview does not link to the first section.');
 if (!render('#practice').includes('data-practice-language')) problems.push('Practice page has no language selector.');
+if (!render('#chat').includes('data-chat-form')) problems.push('Chat page has no message composer.');
+runInContext("sendChat('How do CSS container queries work?')", context);
+if (!root.innerHTML.includes('CSS 10') || !root.innerHTML.includes('Search Google')) problems.push('Chatbot did not answer with a lesson and web search.');
 if (!render('#lessons').includes('data-topic-filter')) problems.push('Lesson library has no topic filter.');
 
 let checked = 0;
@@ -63,5 +68,5 @@ for (const section of sourceCourse) {
   }
 }
 for (const problem of problems) console.error(problem);
-console.log(`Rendered ${checked} section and direct lesson views and checked overview, library, and Practice Studio; ${problems.length} problems.`);
+console.log(`Rendered ${checked} section and direct lesson views and checked overview, library, Practice Studio, and chatbot; ${problems.length} problems.`);
 if (problems.length) process.exitCode = 1;
