@@ -9,6 +9,34 @@ for (let index = 0; index < notionPages.length; index++) {
   if (!page.content && recovered.has(page.id)) notionPages[index] = recovered.get(page.id);
 }
 
+// Progress database rows contain a fetch transcript, not the lesson body.
+// Keep their IDs for saved progress, but display the linked lesson page.
+const pagesById = new Map(notionPages.map(page => [page.id.replaceAll('-', ''), page]));
+const progressPageIds = new Set();
+for (const page of notionPages) {
+  if (!page.content?.startsWith('Here is the result of "fetch"')) continue;
+  const lessonId = page.content.match(/"Lesson page":"https:\/\/app\.notion\.com\/p\/([a-f0-9]{32})"/i)?.[1];
+  const lessonPage = lessonId && pagesById.get(lessonId);
+  if (!lessonPage?.content || lessonPage.content.startsWith('Here is the result of "fetch"')) continue;
+  page.content = lessonPage.content;
+  page.url = lessonPage.url;
+  progressPageIds.add(page.id);
+}
+
+// The site tracks completion itself, so remove directions for updating
+// Notion progress rows while keeping any worked solution that follows.
+for (const page of notionPages) {
+  if (!page.content) continue;
+  page.content = page.content
+    .replace(/^## (?:Mark complete|Detailed study path|Completion)[^\n]*\n[\s\S]*?(?=^## |(?![\s\S]))/gm, '')
+    .replace(/ Then \[check Completed\]\(https:\/\/app\.notion\.com\/p\/[a-f0-9]{32}\)\./g, '')
+    .replace(/Save your code locally, then mark this lab complete from its progress row\./g, 'Save your code locally.')
+    .replace(/ Then mark the lab Completed\./g, '')
+    .replace(/Mark progress only in the Learning progress database\./g, 'Mark lessons done after their checks pass.')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 const rules = [
   ['web-introduction', /^(Intro \d|01 — How the web|Setup — VS Code|Fullstack Development$|Curriculum coverage)/i],
   ['html', /^(HTML(?: \d| —| practice| and CSS)|04 — HTML and CSS)/i],
@@ -59,10 +87,10 @@ const overview = /^(?:\d{2} — |Fullstack Development$|Curriculum coverage|Hand
 for (const section of sections) {
   const unique = new Map();
   for (const lesson of section.lessons) {
-    if (!lesson.content || lesson.content.length < 250 || overview.test(lesson.title)) continue;
+    if (!lesson.content || lesson.content.length < 250 || overview.test(lesson.title) || lesson.content.includes('## New focused subtopics')) continue;
     const key = lesson.title.toLowerCase().replace(/\s+/g, ' ').trim();
     const prior = unique.get(key);
-    if (!prior || lesson.content.length > prior.content.length) unique.set(key, lesson);
+    if (!prior || (progressPageIds.has(lesson.id) && !progressPageIds.has(prior.id)) || (progressPageIds.has(lesson.id) === progressPageIds.has(prior.id) && lesson.content.length > prior.content.length)) unique.set(key, lesson);
   }
   section.lessons = [...unique.values()].sort((a, b) => {
     const rank = title => /^(?:Intro|HTML|CSS|JavaScript|TypeScript|Git|React|Next\.js|\.NET|Node|Express|SQL|Web architecture) \d{2} —/.test(title) ? 0 : /^Practice lab| practice —/i.test(title) ? 2 : 1;
@@ -80,4 +108,3 @@ export const sourceCourse = sections;
 export const sourcePages = notionPages;
 export const otherPages = uncategorized;
 export const sourceLessonCount = new Set(sections.flatMap(section => section.lessons.map(lesson => lesson.id))).size;
-
