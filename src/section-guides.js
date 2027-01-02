@@ -120,6 +120,12 @@ export const sectionGuides = {
     flow: [['Requirements', 'Users, scale, latency'], ['Contract', 'API and data model'], ['Request path', 'Services and storage'], ['Failure plan', 'Timeouts and recovery'], ['Measure', 'Metrics and alerts']],
     caption: 'Start from requirements, then trace data and failure paths.'
   },
+  ai: {
+    theory: 'Building with Claude and modern AI combines clear prompting, structured tool use, reusable Skills (SKILL.md), and the Model Context Protocol (MCP). Start with the simplest reliable workflow—chaining, routing, or parallel calls—and introduce an agent loop only when the task needs open-ended exploration. Protect users and systems with server-side API keys, strict tool schemas, evals, and least-privilege permissions.',
+    ideas: ['Keep API keys on the server and validate every tool input before executing it.', 'Package repeatable workflows as Skills (SKILL.md) and project rules in CLAUDE.md.', 'Use MCP to connect tools cleanly and write evals before shipping prompt or model changes.'],
+    flow: [['Prompt + Context', 'System rules, CLAUDE.md, RAG'], ['Model', 'Claude reasons and plans'], ['Tools & MCP', 'Execute schemas and skills'], ['Agent Loop', 'Observe results, iterate safely'], ['Evals & Safety', 'Verify quality and guardrails']],
+    caption: 'Start with clear context, connect tools or skills safely, and verify outputs with evals.'
+  },
   interviews: {
     theory: 'Technical interviews test how clearly you reason, build, and explain. Prepare a few projects you can describe from user problem to design, trade-offs, tests, and deployment. Practice small coding tasks with explicit assumptions and edge cases. For system questions, start with requirements and data flow before proposing technology. After an answer, explain what you would verify in a real project.',
     ideas: ['Use a short problem, action, result structure for project stories.', 'Clarify input, output, constraints, and failure cases before coding.', 'Explain trade-offs and tests instead of naming tools without context.'],

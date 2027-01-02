@@ -62,15 +62,18 @@ function authDialog() {
   const submit = { signin: 'Sign in', signup: 'Create account', reset: 'Send reset link' };
   const password = authMode === 'reset' ? '' : `<label>Password<input data-auth-password type="password" name="password" minlength="6" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required></label>`;
   const links = authMode === 'signin'
-    ? '<button type="button" class="text-link" data-auth-mode="signup">Create an account</button><button type="button" class="text-link" data-auth-mode="reset">Forgot password?</button>'
-    : '<button type="button" class="text-link" data-auth-mode="signin">Back to sign in</button>';
+    ? '<button type="button" class="auth-link" data-auth-mode="signup">Create an account</button><button type="button" class="auth-link auth-link-muted" data-auth-mode="reset">Forgot password?</button>'
+    : '<button type="button" class="auth-link" data-auth-mode="signin">← Back to sign in</button>';
   const message = authMessage ? `<p class="auth-message ${authMessage.error ? 'error' : ''}" role="status">${esc(authMessage.text)}</p>` : '';
-  return `<div class="auth-backdrop" data-auth-close></div><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button type="button" class="chat-close auth-close" data-auth-close aria-label="Close">×</button><span class="kicker">YOUR ACCOUNT</span><h2 id="auth-title">${titles[authMode]}</h2><p>Sign in to save your progress and continue on any device.</p><form data-auth-form><label>Email<input data-auth-email type="email" name="email" autocomplete="email" value="${esc(authEmail)}" required></label>${password}${message}<button type="submit" class="primary-button" ${authBusy ? 'disabled' : ''}>${authBusy ? 'Please wait…' : submit[authMode]}</button></form><div class="auth-links">${links}</div></section>`;
+  return `<div class="auth-backdrop" data-auth-close></div><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button type="button" class="auth-close" data-auth-close aria-label="Close">×</button><span class="kicker">YOUR ACCOUNT</span><h2 id="auth-title">${titles[authMode]}</h2><p>Sign in to save your progress and continue on any device.</p><form data-auth-form><label>Email<input data-auth-email type="email" name="email" autocomplete="email" placeholder="you@example.com" value="${esc(authEmail)}" required></label>${password}${message}<button type="submit" class="primary-button auth-submit" ${authBusy ? 'disabled' : ''}>${authBusy ? 'Please wait…' : submit[authMode]}</button></form><div class="auth-links">${links}</div></section>`;
 }
 function accountControl() {
   if (!window.FullstackAuth) return '';
   if (!authUser) return '<button type="button" class="account-button" data-auth-open>Sign in</button>';
-  return `<details class="account-menu"><summary class="account-button">${esc(authUser.email?.split('@')[0] || 'Account')}</summary><div class="account-panel"><small>${esc(authUser.email || '')}</small>${syncStatus ? `<small class="sync-status">${esc(syncStatus)}</small>` : ''}<button type="button" class="text-link" data-auth-signout>Sign out</button></div></details>`;
+  const email = authUser.email || '';
+  const initial = (email.trim()[0] || 'A').toUpperCase();
+  const handle = email.split('@')[0] || 'Account';
+  return `<details class="account-menu"><summary class="account-button account-avatar" aria-label="${esc(email || 'Account')}" title="${esc(email || 'Account')}">${esc(initial)}</summary><div class="account-panel"><div class="account-card-head"><span class="account-avatar account-avatar-lg" aria-hidden="true">${esc(initial)}</span><div class="account-meta"><strong class="account-name">${esc(handle)}</strong><small class="account-email">${esc(email)}</small></div></div>${syncStatus ? `<div class="sync-badge"><span class="sync-dot" aria-hidden="true"></span>${esc(syncStatus)}</div>` : ''}<div class="account-divider"></div><button type="button" class="account-signout" data-auth-signout>Sign out</button></div></details>`;
 }
 function bindAuth() {
   document.querySelectorAll('[data-auth-open]').forEach(button => button.addEventListener('click', () => { authOpen = true; authMode = 'signin'; authMessage = null; render(); document.querySelector('[data-auth-email]')?.focus(); }));

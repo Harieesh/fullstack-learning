@@ -4,6 +4,7 @@ import { recoveredPages } from './recovered-pages.js';
 import { addedLessons } from './added-lessons.js';
 import { systemDesignLessons } from './system-design-lessons.js';
 import { dsaLessons } from './dsa-lessons.js';
+import { aiLessons } from './ai-lessons.js';
 import { updateLessonReferences } from './reference-links.js';
 
 const recovered = new Map(recoveredPages.map(page => [page.id, page]));
@@ -103,7 +104,7 @@ for (const section of sections) {
     return rank(a.title) - rank(b.title) || a.title.localeCompare(b.title, undefined, { numeric: true });
   });
 }
-for (const item of [...addedLessons, ...systemDesignLessons, ...dsaLessons]) {
+for (const item of [...addedLessons, ...systemDesignLessons, ...dsaLessons, ...aiLessons]) {
   const section = sections.find(candidate => candidate.slug === item.section);
   if (!section) continue;
   section.lessons.push({ id: item.id, title: item.title, content: item.content, url: '', reference: '' });
