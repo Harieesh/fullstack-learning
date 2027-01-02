@@ -7,3 +7,5 @@ window.FullstackData = { sections: sourceCourse, lessonCount: sourceLessonCount,
 window.FullstackPractice = practice;
 window.FullstackChat = chat;
 import('./fallback.js');
+// Sign-in is optional: if Supabase cannot load, the site keeps working with local progress.
+import('./auth.js').catch(error => console.warn('Sign-in unavailable:', error));

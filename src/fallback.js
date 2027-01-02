@@ -3,6 +3,94 @@ const root = document.getElementById('root');
 const progressKey = 'fullstack-course-progress-v1';
 let completed;
 try { completed = new Set(JSON.parse(localStorage.getItem(progressKey) || '[]')); } catch { completed = new Set(); }
+// Account state. Guests keep progress in this browser; signed-in users sync to Supabase.
+let authUser = null;
+let authOpen = false;
+let authMode = 'signin';
+let authMessage = null;
+let authBusy = false;
+let syncStatus = '';
+let authEmail = '';
+const storageKey = () => authUser ? `${progressKey}:${authUser.id}` : progressKey;
+const readStored = key => { try { return new Set(JSON.parse(localStorage.getItem(key) || '[]')); } catch { return new Set(); } };
+function saveProgress() { localStorage.setItem(storageKey(), JSON.stringify([...completed])); }
+function toggleLesson(id) {
+  const done = !completed.has(id);
+  done ? completed.add(id) : completed.delete(id);
+  saveProgress();
+  if (authUser && window.FullstackAuth) {
+    syncStatus = 'Saving…';
+    window.FullstackAuth.setLesson(id, done)
+      .then(() => { syncStatus = 'Saved'; })
+      .catch(() => { syncStatus = 'Not saved — check connection'; })
+      .finally(() => render());
+  }
+  render();
+}
+async function handleAuthChange(user) {
+  authUser = user;
+  if (!user) { completed = readStored(progressKey); syncStatus = ''; render(); return; }
+  authOpen = false;
+  completed = readStored(storageKey());
+  syncStatus = 'Syncing…';
+  render();
+  try {
+    const guest = readStored(progressKey);
+    const remote = new Set(await window.FullstackAuth.loadProgress());
+    const missing = [...new Set([...guest, ...completed])].filter(id => !remote.has(id));
+    await window.FullstackAuth.addLessons(missing);
+    completed = new Set([...remote, ...missing]);
+    saveProgress();
+    localStorage.removeItem(progressKey);
+    syncStatus = 'Synced';
+  } catch {
+    syncStatus = 'Could not reach the server — showing progress saved on this device';
+  }
+  render();
+}
+function connectAuth() {
+  if (!window.FullstackAuth || connectAuth.done) return;
+  connectAuth.done = true;
+  window.FullstackAuth.onChange(handleAuthChange);
+  if (window.FullstackAuth.user) handleAuthChange(window.FullstackAuth.user);
+  else render();
+}
+window.addEventListener?.('fullstack-auth-ready', connectAuth);
+function authDialog() {
+  if (!authOpen) return '';
+  const titles = { signin: 'Sign in', signup: 'Create an account', reset: 'Reset your password' };
+  const submit = { signin: 'Sign in', signup: 'Create account', reset: 'Send reset link' };
+  const password = authMode === 'reset' ? '' : `<label>Password<input data-auth-password type="password" name="password" minlength="6" autocomplete="${authMode === 'signup' ? 'new-password' : 'current-password'}" required></label>`;
+  const links = authMode === 'signin'
+    ? '<button type="button" class="text-link" data-auth-mode="signup">Create an account</button><button type="button" class="text-link" data-auth-mode="reset">Forgot password?</button>'
+    : '<button type="button" class="text-link" data-auth-mode="signin">Back to sign in</button>';
+  const message = authMessage ? `<p class="auth-message ${authMessage.error ? 'error' : ''}" role="status">${esc(authMessage.text)}</p>` : '';
+  return `<div class="auth-backdrop" data-auth-close></div><section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button type="button" class="chat-close auth-close" data-auth-close aria-label="Close">×</button><span class="kicker">YOUR ACCOUNT</span><h2 id="auth-title">${titles[authMode]}</h2><p>Sign in to save your progress and continue on any device.</p><form data-auth-form><label>Email<input data-auth-email type="email" name="email" autocomplete="email" value="${esc(authEmail)}" required></label>${password}${message}<button type="submit" class="primary-button" ${authBusy ? 'disabled' : ''}>${authBusy ? 'Please wait…' : submit[authMode]}</button></form><div class="auth-links">${links}</div></section>`;
+}
+function accountControl() {
+  if (!window.FullstackAuth) return '';
+  if (!authUser) return '<button type="button" class="account-button" data-auth-open>Sign in</button>';
+  return `<details class="account-menu"><summary class="account-button">${esc(authUser.email?.split('@')[0] || 'Account')}</summary><div class="account-panel"><small>${esc(authUser.email || '')}</small>${syncStatus ? `<small class="sync-status">${esc(syncStatus)}</small>` : ''}<button type="button" class="text-link" data-auth-signout>Sign out</button></div></details>`;
+}
+function bindAuth() {
+  document.querySelectorAll('[data-auth-open]').forEach(button => button.addEventListener('click', () => { authOpen = true; authMode = 'signin'; authMessage = null; render(); document.querySelector('[data-auth-email]')?.focus(); }));
+  document.querySelectorAll('[data-auth-close]').forEach(button => button.addEventListener('click', () => { authOpen = false; render(); }));
+  document.querySelectorAll('[data-auth-mode]').forEach(button => button.addEventListener('click', () => { authMode = button.dataset.authMode; authMessage = null; render(); document.querySelector('[data-auth-email]')?.focus(); }));
+  document.querySelector('[data-auth-signout]')?.addEventListener('click', () => window.FullstackAuth.signOut());
+  document.querySelector('[data-auth-form]')?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const email = document.querySelector('[data-auth-email]').value.trim();
+    const password = document.querySelector('[data-auth-password]')?.value || '';
+    authBusy = true; authMessage = null; authEmail = email; render();
+    const auth = window.FullstackAuth;
+    const result = authMode === 'signup' ? await auth.signUp(email, password) : authMode === 'reset' ? await auth.resetPassword(email) : await auth.signIn(email, password);
+    authBusy = false;
+    if (result.error) authMessage = { error: true, text: result.error };
+    else if (result.message) { authMessage = { text: result.message }; if (authMode === 'signup') authMode = 'signin'; }
+    render();
+  });
+}
+
 let activeId = null;
 let lessonSearch = '';
 let topicFilter = 'all';
@@ -70,7 +158,7 @@ function editor(title, examples, sourceId = 'practice') {
   const code = practiceDrafts.get(`${sourceId}:0`) ?? first.code;
   return `<section id="editor" class="editor-shell" data-practice-source="${esc(sourceId)}" data-example-index="0"><div class="editor-heading"><div><span class="kicker">PRACTICE STUDIO</span><h2>${esc(title)}</h2></div><button class="run-button" data-run>${esc(info.action)}</button></div>${chooser}<div class="editor-grid"><div class="code-pane"><div class="window-bar"><i></i><i></i><i></i><span data-file-name>${esc(info.file)}</span></div><textarea data-code spellcheck="false" aria-label="${esc(info.label)} code editor">${esc(code)}</textarea></div><div class="output-pane"><div class="output-label">OUTPUT / PREVIEW</div><div data-output class="practice-output">Choose an example, edit it, then run or preview it.</div></div></div><div class="online-runner" data-online-runner hidden></div><p class="editor-note">Lesson examples may be fragments. Complete missing setup in the editor when needed.</p></section>`;
 }
-function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#practice">Practice studio</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div></header>${content}${chatWidget()}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); bindPractice(); bindChat(); }
+function shell(content) { root.innerHTML = `<header class="site-header"><a class="brand" href="#home"><span class="brand-mark">FS</span><span>Fullstack<br><em>Studio</em></span></a><nav class="main-nav open"><a href="#home">Overview</a><a href="#practice">Practice studio</a><a href="#lessons">All lessons</a><details><summary>Sections</summary><div class="section-menu">${sections.map(s => `<a href="#section/${s.slug}">${esc(s.name)}</a>`).join('')}</div></details></nav><div class="header-progress"><span>Progress</span><strong>${completed.size}/${lessonCount}</strong></div>${accountControl()}</header>${content}${chatWidget()}${authDialog()}<footer class="site-footer"><strong>Fullstack Studio</strong><span>Learn, practice, and track your progress</span></footer>`; bind(); bindPractice(); bindChat(); bindAuth(); }
 function home() { return `<main class="home-page"><section class="hero-grid"><div><span class="kicker">FULLSTACK DEVELOPMENT COURSE</span><h1>Learn the web.<br><em>Build the skills.</em></h1><p class="hero-copy">${lessonCount} focused lessons and labs are built into this site. Read the explanation, try the example, complete the exercise, and check your work.</p><div class="hero-actions"><a class="primary-button" href="#section/html">Start learning →</a><a class="text-link" href="#lessons">Browse all lessons</a><a class="text-link" href="#practice">Open practice studio</a><button type="button" class="text-link" data-chat-open>Ask the chatbot</button></div></div><div class="hero-card"><span class="card-label">YOUR PROGRESS</span><strong>${Math.round(completed.size / lessonCount * 100)}%</strong><span>course complete</span><div class="progress-track"><i style="width:${Math.round(completed.size / lessonCount * 100)}%"></i></div><small>${completed.size} lessons done</small></div></section><section class="section-home"><div class="section-title"><div><span class="kicker">THE CURRICULUM</span><h2>Explore a section.</h2></div><p>Every section contains complete lessons and practice.</p></div><div class="section-grid">${sections.map(s => `<a class="section-tile ${s.color}" href="#section/${s.slug}"><span class="tile-number">${s.number}</span><h3>${esc(s.name)}</h3><p>${s.lessons.length} lessons</p><span class="tile-arrow">↗</span></a>`).join('')}</div></section>${editor('JavaScript playground', [{ language: 'javascript', code: window.FullstackPractice.starterCode.javascript }], 'home')}</main>`; }
 function practicePage() {
   const practice = window.FullstackPractice;
@@ -103,7 +191,7 @@ function libraryPage() {
   const page = visible.find(p => p.id === activeId) || visible[0];
   return `<main class="home-page notion-library"><div class="section-title"><div><span class="kicker">FULL COURSE</span><h2>All lessons</h2></div><p>${coursePages.length} complete lessons and labs. Pick a topic or search the course.</p></div><div class="course-filters"><label>Search lessons<input class="library-search" type="search" placeholder="Try forms, SQL or React" data-search value="${esc(lessonSearch)}"></label><label>Topic<select data-topic-filter><option value="all">All topics</option>${sections.map(s => `<option value="${s.slug}" ${topicFilter === s.slug ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label><span class="result-count">${visible.length} results</span></div><div class="lesson-layout"><aside class="lesson-sidebar library-sidebar"><span class="kicker">LESSONS</span>${visible.length ? visible.map(p => { const topic = sections.find(s => s.lessons.some(l => l.id === p.id)); return `<button class="lesson-item ${p.id === page?.id ? 'active' : ''}" data-page="${p.id}"><strong>${esc(p.title)}</strong><small>${esc(topic?.name || '')}${completed.has(p.id) ? ' · Done' : ''}</small></button>`; }).join('') : '<p>No matching lessons.</p>'}</aside>${page ? readingPage(page) : '<article class="lesson-content"><h2>No matching lessons</h2><p>Try another search or topic.</p></article>'}</div></main>`;
 }
-function bind() { document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => { activeId = button.dataset.page; render(); })); document.querySelectorAll('[data-complete]').forEach(button => button.addEventListener('click', () => { const id = button.dataset.complete; completed.has(id) ? completed.delete(id) : completed.add(id); localStorage.setItem(progressKey, JSON.stringify([...completed])); render(); })); const search = document.querySelector('[data-search]'); if (search) search.addEventListener('input', () => { lessonSearch = search.value.toLowerCase(); const start = search.selectionStart; render(); const replacement = document.querySelector('[data-search]'); replacement.focus(); replacement.setSelectionRange(start, start); }); const filter = document.querySelector('[data-topic-filter]'); if (filter) filter.addEventListener('change', () => { topicFilter = filter.value; render(); }); }
+function bind() { document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => { activeId = button.dataset.page; render(); })); document.querySelectorAll('[data-complete]').forEach(button => button.addEventListener('click', () => toggleLesson(button.dataset.complete))); const search = document.querySelector('[data-search]'); if (search) search.addEventListener('input', () => { lessonSearch = search.value.toLowerCase(); const start = search.selectionStart; render(); const replacement = document.querySelector('[data-search]'); replacement.focus(); replacement.setSelectionRange(start, start); }); const filter = document.querySelector('[data-topic-filter]'); if (filter) filter.addEventListener('change', () => { topicFilter = filter.value; render(); }); }
 function bindPractice() {
   document.querySelector('[data-practice-language]')?.addEventListener('change', event => {
     selectedPracticeLanguage = event.target.value;
@@ -325,3 +413,4 @@ function render() {
   setupPracticeJump();
 }
 window.addEventListener('hashchange', () => { activeId = null; if (location.hash.replace(/^#\/?/, '') === 'chat') chatOpen = true; render(); }); render();
+connectAuth();
